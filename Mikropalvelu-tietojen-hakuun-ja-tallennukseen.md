@@ -19,7 +19,7 @@ const cron = require('node-cron') // The scheduling library
 cron.schedule('30 15 * * *', () => {
     console.log('This will be executed daily at 15:30')
 });
-javascript´´´
+´´´
 
 Esimerkin koodissa ajastimelle annetaan merkkijono, joka on muotoa `min h pv kk viikonpäivä` Tähdellä `*` merkitty ajanhetki voi olla mikä tahansa. Merkkijonon ensimmäiseksi tiedoksi voi halutessaan lisätä sekunnit, mutta ajastimet eivät käytännössä sovellu tiheisiin tai erittäin tarkasti tiettynä aikana suoritettaviin tehtäviin. Siksi oletuksena pienin aikayksikkö on minuutti. Esimerkin merkkijonon malli (string pattern) `30 15 * * *` asettaa minuttien arvoksi 30 ja tuntien arvoksi 15. Päivä, kuukausi ja viikonpäivä saavat olla mitä tahansa. `*` on yleisesti käytetty mitä tahansa merkkijonoa tarkoittava lyhenne eli ns. jokerimerkki (wild char).
 
