@@ -32,6 +32,7 @@ Kerran minuutissa suoritettava ajastus tehdään määrittelemällä kaikkiin ai
 cron.schedule('* * * * *', () => {
     console.log('This will be executed every minute')
 });
+```
 
 Tunneittain suoritettava ajastin voidaan tehdä seuraavasti:
 
@@ -40,6 +41,7 @@ Tunneittain suoritettava ajastin voidaan tehdä seuraavasti:
 cron.schedule('0 * * * *', () => {
     console.log('This will be executed every hour')
 });
+```
 
 Merkkijonomallia kannattaa usein lukea oikalta vasemmalle: kaikkina viikonpäivinä, kaikkina kuukausina, kaikkina päivinä, kaikkina tunteina, kun minuutit ovat 00. Sallittuja arvoja ovat:
 
@@ -56,7 +58,7 @@ Viiden minuutin välein suoritettava ajastin näyttäisi seuraavalta:
 cron.schedule('*/5 * * * *', () => {
     console.log('This will be executed 5 minutes interval')
 });
-
+```
 Tiettyinä tunteina suoritettavat operaatiot voitaisiin ajastaa seuraavasti:
 
 ```javascript
@@ -64,6 +66,7 @@ Tiettyinä tunteina suoritettavat operaatiot voitaisiin ajastaa seuraavasti:
 cron.schedule('0 15,19,22 * * *', () => {
     console.log("This will be executed at 3, 7 and 10 o'clock PM")
 });
+```
 
 Jos on tarpeen suorittaa operaatio tasatunnein tietyllä aikavälillä, voi käyttää seuraavaa muotoa:
 
@@ -72,6 +75,7 @@ Jos on tarpeen suorittaa operaatio tasatunnein tietyllä aikavälillä, voi käy
 cron.schedule('0 15-20 * * *', () => {
     console.log("This will be executed every hour from 3 to 8 o'clock PM")
 });
+```
 
 Ajastetut operaatiot voivat myös epäonnistua. Siitä syystä on hyvä käyttää aina virheenkäsittelyrakennetta ajastusfunktion sisällä:
 
@@ -83,6 +87,7 @@ cron.schedule('30 15 * * *', () => {
     catch (error) {
         console.log('An error occurred') }
     });
+```
 
 Virheiden seurantaan voi määritellä globaalin muuttujan, johon virhetieto tallennetaan. Joskus halutaan, että virhetieto tallennetaan levylle, esim. lipputiedoston muodossa. Tällöin luodaan erillinen tiedosto, esim. `error.lck`, mikäli virhe tapahtuu. Kun virhe poistuu, tiedosto poistetaan tiedostojärjestelmästä. Tällä saavutetaan se, että tieto virheestä säilyy myös ohjelman suorituksen päätyttyä. (Esim. VMWare tekee näin). Jos virheet ovat yleisiä, käytetään usein virhelaskureita, jolloin voidaan seurata sitä kuinka monta yritystä tarvittiin, ennen kuin operaatio onnistui. Laskuria käyttämällä voidaan helposti toteuttaa aikakatkaisutoiminto (timeout). Esim. jos virhelaskurin arvoksi tulee 1000, lopetetaan yrittäminen ja annetaan siitä erillinen virheilmoitus.
 
