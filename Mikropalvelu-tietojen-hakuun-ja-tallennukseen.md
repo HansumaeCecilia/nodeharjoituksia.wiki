@@ -122,7 +122,7 @@ cron.schedule('*/5 15 * * *', () => {
         
     }
 });
-
+```
 ## Aikakatkaisu
 
 Tietoliikenteessä, esim. yhteydessä mikropalvelustamme porssisahko.net:n palveluun, saattaa tapahtua virheitä tai liikennekatkoksia. Tästä syystä on järkevää määritellä aikakatkaisu (timeout). Yritetään suorittaa operaatiota tietty aika. Jos operaatio ei onnistu, annetaan aikakatkaisu. Se on virhetilanne, johon voidaan reagoida. Ilman aikakatkausua, kun kyseessä on synkroninen operaatio, koko sovellus jumiutuu, mikäli yhteyttä ei saada muodostettua. Ajastetut pitkäkestoiset toiminnot kannattaa lisäksi määritellä asynkronisiksi. Seuraavassa esimerkissä on määritelty aikakatkaisu:
@@ -149,7 +149,7 @@ cron.schedule('0/5 15 * * *', async () => {
     }
     
     });
-
+```
 # Tietokantayhteys
 
 Haettava data tallennetaan tietokantaan. Seuraavassa esimerkissä on käytetty pg-pool-kirjastoa datan tallentamiseen. Kirjasto asennetaan komennolla `npm install pg-pool pg`. Tietokannan käyttäminen on varsin yksinkertaista, koska useiden yhtäaikaisten käyttäjien tukea ei tarvita. Sovellus itse kirjoittaa hintatiedot tietokantaan, eikä käyttäjä edes pääse ohjaamaan sovelluksen toimintaa. Seuraavassa koodikatkelmassa otetaan kirjasto käyttöön ja muodostetaan tietokantayhteys:
@@ -169,7 +169,7 @@ const pool = new Pool({
     database: 'smarthome',
     port: 5432
 });
-
+```
 Tiedon tallennus tapahtuu `pool`-olion `query`-metodin avulla. Metodi käyttää argumenttina SQL-lausetta ja siihen liittyviä arvoja. ES-moduulia käyttämällä tämä onnistuu suoraan:
 
 ```javascript
@@ -178,6 +178,7 @@ let time = '2023-09-25T12:30:00Z'
 let price = 0.03
 
 pool.query('INSERT INTO public.hourly_price (timeslot, price) VALUES ($1, $2)', [time, price])
+```
 
 SQL-lause saattaa oll melko pitkä, jolloin sen ja siihen liittyvät arvot voi kirjoittaa erillisiin muuttujiin, jolloin koodista tulee luettavampaa. Sovelluksessamme voitaisiin käyttää pelkästään synkronisia operaatioita, koska yht'aikaisia käyttäjiä ei ole. Normaalisti kuitenkin pyritään kirjoittamaan asynkronista koodia. Seuraavassa koodikatkelmassa on parannettu versio edellisestä:
 
@@ -189,6 +190,7 @@ let values = ['2023-09-25T12:30:00Z', 0.03];
 
 const res = await pool.query(sqlClause, values);
 console.log('tallennettiin seuraavat tiedot', res.rows[0]);
+```
 
 `$1` ja `$2` ovat paikkamerkkimuuttujia values-muuttujan arvoille. `INSERT`-lauseeseen on myös lisätty komento `RETURNING *`, jolla saadaan näkymään tallennuksen tulosjoukon kaikki rivit. Kirjasto palauttaa tulosjoukon vektorimuodossa. Ensimmäinen tietue (rivi) on luettavissa `rows[0]`-ominaisuudesta. Sarakkeita voi käsitellä ominaisuudella `field[]`. Ensimmäinen sarake on `field[0]`. Sarakkeen nimen saa selville sarakkeen name ominaisuudesta, esim. `field[3].name`. Tulosjoukon rivimäärän puolestaan voi selvittää `rowCount`-ominaisuuden avulla. Jos tulosjoukko on tyhjä, rivimäärän arvona on `null`.
 
@@ -207,7 +209,7 @@ if (error) {
 }
 console.log(results.rows);
 });
-
+```
 Vastaava asynkroninen Common JS -ratkaisu voisi olla seuraava:
 
 ```javascript
@@ -218,7 +220,7 @@ let values = ['2023-09-25T12:30:00Z', 0.03];
 
 const res = await pool.query(sqlClause, values);
 console.log('tallennettiin seuraavat tiedot', res.rows[0]);
-
+```
 Aikaisemmin rakennettiin koodi porssisahko.net-palvelun tietojen hakemiseen. Se tuotti JSON-objektin, jonka alku näyttää seuraavalta:
 
 ```javascript
@@ -229,7 +231,7 @@ Aikaisemmin rakennettiin koodi porssisahko.net-palvelun tietojen hakemiseen. Se 
       startDate: '2023-09-26T21:00:00.000Z',
       endDate: '2023-09-26T22:00:00.000Z'   
     },
-
+```
 Kun datan rakenne tunnetaan on helppo luoda vanhasta koodista oma kirjasto, jonka avulla tietojen noutaminen hoidetaan. Se voisi näyttää Common JS -toteutuksena seuraavalta:
 
 ```javascript
@@ -251,7 +253,7 @@ async function fetchLatestPriceData() {
 module.exports = {
     fetchLatestPriceData
 }
-
+```
 Kokonaisuudessaan tietojen hakeminen ja tallentaminen PostgreSQL-tietokantaan voisi näyttää seuraavalta:
 
 ```javascript
@@ -320,11 +322,13 @@ cron.schedule('*/5 15 * * *', () => {
     console.log('An error occurred, trying again in 5 minutes until 4 PM');
   }
 });
+```
 
 > ⚠️ Palvelu palauttaa datan 48 tunnin ajanjaksolta. Tästä syystä päivittäinen haku saattaa tuottaa tietoja, jotka on jo tallennettu tietokantaan. Eheyssääntöjen mukaisesti samalle ajanhetkelle voi kuitenkin tallentaa hintatiedon vain kerran. Tämä aiheuttaa kyselyssä virhetilanteen. Jotta se ei aiheuttaisi sovelluksen kaatumista, siihen kannattaa varautua `INSERT`-lauseessa. Tavanomainen virheenkäsittely try-catch-rakenteen avulla ei välttämättä toimi oletetulla tavalla.
 
 ```javascript
 sqlClause = 'INSERT INTO public.hourly_price VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING *`
+```
 
 Edellisen esimerkin ohjelma tulostaa konsolille seuraavan laisia tietoja:
 
@@ -341,3 +345,4 @@ Fethed at 27/09/2023
 Data has been successfully retrieved earlier today
 Data has been successfully retrieved earlier today
 Data has been successfully retrieved earlier today
+```
