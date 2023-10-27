@@ -62,7 +62,7 @@ host	all		all		192.168.196.0/24	scram-sha-256
 
 Vanhemmissa versioissa saattaa olla tarpeen myös määritellä palvelin käyttämään kaikkia verkkokortteja. Tämä tehdään postgresql.conf-tiedostoon:
 
-```javascript
+```config
 #------------------------------------------------------------------------------
 # CONNECTIONS AND AUTHENTICATION
 #------------------------------------------------------------------------------
