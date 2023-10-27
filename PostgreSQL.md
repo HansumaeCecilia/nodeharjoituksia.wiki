@@ -55,7 +55,7 @@ Anna säännölle kuvaava nimi ja tarvittaessa kirjoita kuvaus siitä, mitä var
 
 Paikallisen lähiverkon (192.168.196.x) koneiden liikennöinti sallittiin lisäämällä `pg_hba.conf`-tiedostoon seuraava asetus:
 
-```javascript
+```config
 # Allow connections from local network
 host	all		all		192.168.196.0/24	scram-sha-256
 ```
